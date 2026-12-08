@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>百度选点</title>
+    <style>
+        html, body { margin: 0; padding: 0; height: 100%; background: #eef1f6;
+            font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+        #map { height: 100%; width: 100%; }
+        .bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 14px;
+            background: rgba(255,255,255,.96); box-shadow: 0 -1px 8px rgba(0,0,0,.08);
+            border-radius: 14px 14px 0 0; }
+        .coord { font-weight: 600; font-size: 15px; color: #1b1f2a; }
+        .hint { font-size: 12px; color: #8a90a0; margin-top: 2px; }
+        .err { padding: 28px 20px; font-size: 14px; line-height: 1.9; color: #c0392b; }
+    </style>
+</head>
+<body>
+<div id="map"></div>
+<div class="bar" id="bar">
+    <div class="coord" id="coord">坐标加载中…</div>
+    <div class="hint">轻点地图选点 · BD-09，回传时自动换算为 GCJ-02</div>
+</div>
+<script>
+    function __bdInit() {
+        if (typeof BMapGL === 'undefined') {
+            document.getElementById('bar').style.display = 'none';
+            document.getElementById('map').innerHTML =
+                '<div class="err">百度 JS API 未能加载。<br><br>' +
+                '请检查 ak 是否有效、是否为「浏览器端」类型，' +
+                '以及该 ak 的 Referer 白名单设置。<br><br>' +
+                '可切到「免Key」底图继续选点。</div>';
+            try { Bridge.onError('百度 JS API 未加载'); } catch (e) {}
+            return;
+        }
+
+        var center = new BMapGL.Point(__LNG__, __LAT__);
+        var map = new BMapGL.Map('map');
+        map.centerAndZoom(center, 16);
+        map.enableScrollWheelZoom(true);
+
+        var marker = new BMapGL.Marker(center);
+        map.addOverlay(marker);
+
+        function report(p) {
+            if (!p) return;
+            document.getElementById('coord').textContent =
+                p.lng.toFixed(6) + ', ' + p.lat.toFixed(6);
+            try { Bridge.onPick(p.lat, p.lng); } catch (e) {}
+        }
+
+        map.addEventListener('click', function (e) {
+            if (!e.latlng) return;
+            marker.setPosition(e.latlng);
+            report(e.latlng);
+        });
+
+        report(center);
+
+        // 供原生搜索跳转调用：地图与标记同时移到指定坐标（BD-09）
+        window.setPicked = function (lat, lng) {
+            var p = new BMapGL.Point(lng, lat);
+            map.centerAndZoom(p, Math.max(map.getZoom() || 16, 16));
+            marker.setPosition(p);
+            report(p);
+        };
+
+        setTimeout(function () { try { Bridge.onReady(); } catch (e) {} }, 150);
+    }
+</script>
+<script src="https://api.map.baidu.com/api?type=webgl&v=1.0&ak=__AK__&callback=__bdInit"></script>
+</body>
+</html>

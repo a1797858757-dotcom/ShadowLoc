@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 停止态：墨块 + 橙色投影。砖面是墨、影子是橙，按下去时橙影被吞掉 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:left="5dp"
+        android:top="5dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/orange" />
+        </shape>
+    </item>
+    <item
+        android:right="5dp"
+        android:bottom="5dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/ink" />
+            <stroke
+                android:width="3dp"
+                android:color="@color/ink" />
+        </shape>
+    </item>
+</layer-list>

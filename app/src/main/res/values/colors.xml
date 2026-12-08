@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 方案 C · 高可视标识：纸、墨、安全橙，只有这三种颜色 -->
+    <color name="paper">#FFF2F1EC</color>
+    <color name="ink">#FF101010</color>
+    <color name="orange">#FFFF4D00</color>
+    <color name="line">#FFD5D4CE</color>
+    <color name="grey">#FF6B6F72</color>
+    <color name="paper_dim">#FF9C9C96</color>
+    <color name="paper_soft">#FFC9C9C3</color>
+    <color name="ink_soft">#FF3A3A36</color>
+    <color name="highlight">#FFFFE9E0</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="map_paper">#FFEDECE6</color>
+    <color name="ic_launcher_background">#FFF2F1EC</color>
+</resources>

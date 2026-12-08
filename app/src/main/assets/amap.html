@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>高德选点</title>
+    <style>
+        html, body { margin: 0; padding: 0; height: 100%; background: #eef1f6;
+            font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+        #map { height: 100%; width: 100%; }
+        .bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 14px;
+            background: rgba(255,255,255,.96); box-shadow: 0 -1px 8px rgba(0,0,0,.08);
+            border-radius: 14px 14px 0 0; }
+        .coord { font-weight: 600; font-size: 15px; color: #1b1f2a; }
+        .hint { font-size: 12px; color: #8a90a0; margin-top: 2px; }
+        .err { padding: 28px 20px; font-size: 14px; line-height: 1.9; color: #c0392b; }
+    </style>
+    <script>
+        // 安全密钥必须在地图脚本加载之前设置；为空则跳过（仅用 Key 也能显示底图）
+        (function () {
+            var sec = "__SECURITY__";
+            if (sec && sec !== "__SECURITY__") {
+                window._AMapSecurityConfig = { securityJsCode: sec };
+            }
+        })();
+    </script>
+    <script src="https://webapi.amap.com/maps?v=2.0&key=__KEY__"></script>
+</head>
+<body>
+<div id="map"></div>
+<div class="bar" id="bar">
+    <div class="coord" id="coord">坐标加载中…</div>
+    <div class="hint">轻点地图选点，可拖动标记微调 · GCJ-02</div>
+</div>
+<script>
+    (function () {
+        if (typeof AMap === 'undefined' || !AMap.Map) {
+            document.getElementById('bar').style.display = 'none';
+            document.getElementById('map').innerHTML =
+                '<div class="err">高德 JS API 未能加载。<br><br>' +
+                '常见原因：<br>' +
+                '1. Key 未填写或填写错误<br>' +
+                '2. Key 的「安全域名」受限（控制台里建议留空）<br>' +
+                '3. 设备无网络<br><br>' +
+                '可点上方「免Key」继续选点，精度完全一致。</div>';
+            try { Bridge.onError('高德 JS API 未加载'); } catch (e) {}
+            return;
+        }
+
+        var center = [__LNG__, __LAT__];
+        var map = new AMap.Map('map', { zoom: 16, center: center, viewMode: '2D' });
+        var marker = new AMap.Marker({
+            position: center, draggable: true, anchor: 'bottom-center'
+        });
+        marker.setMap(map);
+
+        function report(pos) {
+            if (!pos) return;
+            document.getElementById('coord').textContent =
+                pos.lng.toFixed(6) + ', ' + pos.lat.toFixed(6);
+            try { Bridge.onPick(pos.lat, pos.lng); } catch (e) {}
+        }
+
+        map.on('click', function (e) { marker.setPosition(e.lnglat); report(e.lnglat); });
+        marker.on('dragend', function (e) { report(e.lnglat); });
+        report(marker.getPosition());
+
+        // 供原生搜索跳转调用：地图与标记同时移到指定坐标（GCJ-02）
+        window.setPicked = function (lat, lng) {
+            var pos = [lng, lat];
+            map.setZoomAndCenter(Math.max(map.getZoom() || 16, 16), pos);
+            marker.setPosition(pos);
+            report(marker.getPosition());
+        };
+
+        setTimeout(function () { try { Bridge.onReady(); } catch (e) {} }, 150);
+    })();
+</script>
+</body>
+</html>

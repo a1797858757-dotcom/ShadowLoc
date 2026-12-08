@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>瞬影 · 图标方案预览</title>
+<style>
+  :root{
+    --paper:#F2F1EC; --ink:#101010; --orange:#FF4D00;
+    --line:#D5D4CE; --grey:#6B6F72;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#E4E2DB;font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;color:var(--ink);padding:28px 20px 48px}
+  header{max-width:880px;margin:0 auto 6px}
+  header h1{font-size:17px;letter-spacing:.06em}
+  header p{font-size:12px;color:var(--grey);margin-top:4px}
+  .variants{max-width:880px;margin:22px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:26px}
+  .card{background:var(--paper);border:3px solid var(--ink);padding:20px}
+  .card h2{font-size:14px;letter-spacing:.04em;display:flex;align-items:baseline;gap:10px}
+  .card h2 em{font-style:normal;font-size:11px;color:var(--grey)}
+  .card p.desc{font-size:12px;color:var(--grey);margin:8px 0 16px;line-height:1.6}
+  .row{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap}
+  .mask{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .mask small{font-size:10px;color:var(--grey);letter-spacing:.05em}
+  .sq{width:96px;height:96px;border-radius:14px;overflow:hidden}
+  .ci{width:96px;height:96px;border-radius:50%;overflow:hidden}
+  .big{width:150px;height:150px;border-radius:24px;overflow:hidden}
+  .t48{width:48px;height:48px;border-radius:9px;overflow:hidden}
+  .t24{width:24px;height:24px;border-radius:5px;overflow:hidden}
+  .mask svg,.big svg,.sq svg,.ci svg,.t48 svg,.t24 svg{display:block;width:100%;height:100%}
+</style>
+</head>
+<body>
+<header>
+  <h1>瞬影 · 图标方案 —— 参考影梭（地球 + 定位针），配色沿用纸 / 墨 / 安全橙</h1>
+  <p>两案同一构图：地球经纬 + 中央水滴定位针，全部笔画收在 66dp 安全区；区别只在底色与描边极性。</p>
+</header>
+
+<div class="variants">
+  <!-- ================= 变体 A ================= -->
+  <section class="card">
+    <h2>方案 A · 纸底墨球 <em>paper ground / ink globe / orange pin</em></h2>
+    <p class="desc">延续现有图标气质：浅底深线，桌面浅色壁纸下干净、和主界面一样"像一张纸"。
+    风险：深色壁纸上纸底方块会比较亮。</p>
+    <div class="row">
+      <div class="mask"><div class="big"><svg viewBox="0 0 108 108">
+        <rect width="108" height="108" fill="#F2F1EC"/>
+        <g fill="none" stroke="#101010">
+          <circle cx="54" cy="54" r="30" stroke-width="5.5"/>
+          <ellipse cx="54" cy="54" rx="13.5" ry="30" stroke-width="3.5"/>
+          <line x1="24" y1="54" x2="84" y2="54" stroke-width="3.5"/>
+          <line x1="27.6" y1="38.5" x2="80.4" y2="38.5" stroke-width="2.5"/>
+          <line x1="27.6" y1="69.5" x2="80.4" y2="69.5" stroke-width="2.5"/>
+        </g>
+        <path d="M54,78 C47.5,69.5 39,62.5 39,51.5 A15,15 0 1 1 69,51.5 C69,62.5 60.5,69.5 54,78 Z"
+              fill="#FF4D00" stroke="#101010" stroke-width="3"/>
+        <circle cx="54" cy="51" r="5.5" fill="#F2F1EC" stroke="#101010" stroke-width="2.5"/>
+      </svg></div><small>150px</small></div>
+      <div class="mask"><div class="sq"><svg viewBox="0 0 108 108">
+        <rect width="108" height="108" fill="#F2F1EC"/>
+        <g fill="none" stroke="#101010">
+          <circle cx="54" cy="54" r="30" stroke-width="5.5"/>
+          <ellipse cx="54" cy="54" rx="13.5" ry="30" stroke-width="3.5"/>
+          <line x1="24" y1="54" x2="84" y2="54" stroke-width="3.5"/>
+          <line x1="27.6" y1="38.5" x2="80.4" y2="38.5" stroke-width="2.5"/>
+          <line x1="27.6" y1="69.5" x2="80.4" y2="69.5" stroke-width="2.5"/>
+        </g>
+        <path d="M54,78 C47.5,69.5 39,62.5 39,51.5 A15,15 0 1 1 69,51.5 C69,62.5 60.5,69.5 54,78 Z"
+              fill="#FF4D00" stroke="#101010" stroke-width="3"/>
+        <circle cx="54" cy="51" r="5.5" fill="#F2F1EC" stroke="#101010" stroke-width="2.5"/>
+      </svg></div><small>圆角方形</small></div>
+      <div class="mask"><div class="ci"><svg viewBox="0 0 108 108">
+        <rect width="108" height="108" fill="#F2F1EC"/>
+        <g fill="none" stroke="#101010">
+          <circle cx="54" cy="54" r="30" stroke-width="5.5"/>
+          <ellipse cx="54" cy="54" rx="13.5" ry="30" stroke-width="3.5"/>
+          <line x1="24" y1="54" x2="84" y2="54" stroke-width="3.5"/>
+          <line x1="27.6" y1="38.5" x2="80.4" y2="38.5" stroke-width="2.5"/>
+          <line x1="27.6" y1="69.5" x2="80.4" y2="69.5" stroke-width="2.5"/>
+        </g>
+        <path d="M54,78 C47.5,69.5 39,62.5 39,51.5 A15,15 0 1 1 69,51.5 C69,62.5 60.5,69.5 54,78 Z"
+              fill="#FF4D00" stroke="#101010" stroke-width="3"/>
+        <circle cx="54" cy="51" r="5.5" fill="#F2F1EC" stroke="#101010" stroke-width="2.5"/>
+      </svg></div><small>圆形</small></div>
+      <div class="mask"><div class="t48"><svg viewBox="0 0 108 108">
+        <rect width="108" height="108" fill="#F2F1EC"/>
+        <g fill="none" stroke="#101010">
+          <circle cx="54" cy="54" r="30" stroke-width="5.5"/>
+          <ellipse cx="54" cy="54" rx="13.5" ry="30" stroke-width="3.5"/>
+          <line x1="24" y1="54" x2="84" y2="54" stroke-width="3.5"/>
+          <line x1="27.6" y1="38.5" x2="80.4" y2="38.5" stroke-width="2.5"/>
+          <line x1="27.6" y1="69.5" x2="80.4" y2="69.5" stroke-width="2.5"/>
+        </g>
+        <path d="M54,78 C47.5,69.5 39,62.5 39,51.5 A15,15 0 1 1 69,51.5 C69,62.5 60.5,69.5 54,78 Z"
+              fill="#FF4D00" stroke="#101010" stroke-width="3"/>
+        <circle cx="54" cy="51" r="5.5" fill="#F2F1EC" stroke="#101010" stroke-width="2.5"/>
+      </svg></div><small>48px</small></div>
+    </div>
+  </section>
+
+  <!-- ================= 变体 B ================= -->
+  <section class="card">
+    <h2>方案 B · 墨底橙针 <em>ink ground / paper globe / orange pin</em></h2>
+    <p class="desc">极性反转，最接近影梭的视觉权重（深底、高对比、中心橙色焦点），且与主界面墨色牌头
+    首尾呼应；深浅壁纸下都醒目。橙色只落在针上，"正在定位"的语义更强。</p>
+    <div class="row">
+      <div class="mask"><div class="big"><svg viewBox="0 0 108 108">
+        <rect width="108" height="108" fill="#101010"/>
+        <g fill="none" stroke="#F2F1EC">
+          <circle cx="54" cy="54" r="30" stroke-width="5.5"/>
+          <ellipse cx="54" cy="54" rx="13.5" ry="30" stroke-width="3.5"/>
+          <line x1="24" y1="54" x2="84" y2="54" stroke-width="3.5"/>
+          <line x1="27.6" y1="38.5" x2="80.4" y2="38.5" stroke-width="2.5"/>
+          <line x1="27.6" y1="69.5" x2="80.4" y2="69.5" stroke-width="2.5"/>
+        </g>
+        <path d="M54,78 C47.5,69.5 39,62.5 39,51.5 A15,15 0 1 1 69,51.5 C69,62.5 60.5,69.5 54,78 Z"
+              fill="#FF4D00" stroke="#F2F1EC" stroke-width="3"/>
+        <circle cx="54" cy="51" r="5.5" fill="#101010" stroke="#F2F1EC" stroke-width="2.5"/>
+      </svg></div><small>150px</small></div>
+      <div class="mask"><div class="sq"><svg viewBox="0 0 108 108">
+        <rect width="108" height="108" fill="#101010"/>
+        <g fill="none" stroke="#F2F1EC">
+          <circle cx="54" cy="54" r="30" stroke-width="5.5"/>
+          <ellipse cx="54" cy="54" rx="13.5" ry="30" stroke-width="3.5"/>
+          <line x1="24" y1="54" x2="84" y2="54" stroke-width="3.5"/>
+          <line x1="27.6" y1="38.5" x2="80.4" y2="38.5" stroke-width="2.5"/>
+          <line x1="27.6" y1="69.5" x2="80.4" y2="69.5" stroke-width="2.5"/>
+        </g>
+        <path d="M54,78 C47.5,69.5 39,62.5 39,51.5 A15,15 0 1 1 69,51.5 C69,62.5 60.5,69.5 54,78 Z"
+              fill="#FF4D00" stroke="#F2F1EC" stroke-width="3"/>
+        <circle cx="54" cy="51" r="5.5" fill="#101010" stroke="#F2F1EC" stroke-width="2.5"/>
+      </svg></div><small>圆角方形</small></div>
+      <div class="mask"><div class="ci"><svg viewBox="0 0 108 108">
+        <rect width="108" height="108" fill="#101010"/>
+        <g fill="none" stroke="#F2F1EC">
+          <circle cx="54" cy="54" r="30" stroke-width="5.5"/>
+          <ellipse cx="54" cy="54" rx="13.5" ry="30" stroke-width="3.5"/>
+          <line x1="24" y1="54" x2="84" y2="54" stroke-width="3.5"/>
+          <line x1="27.6" y1="38.5" x2="80.4" y2="38.5" stroke-width="2.5"/>
+          <line x1="27.6" y1="69.5" x2="80.4" y2="69.5" stroke-width="2.5"/>
+        </g>
+        <path d="M54,78 C47.5,69.5 39,62.5 39,51.5 A15,15 0 1 1 69,51.5 C69,62.5 60.5,69.5 54,78 Z"
+              fill="#FF4D00" stroke="#F2F1EC" stroke-width="3"/>
+        <circle cx="54" cy="51" r="5.5" fill="#101010" stroke="#F2F1EC" stroke-width="2.5"/>
+      </svg></div><small>圆形</small></div>
+      <div class="mask"><div class="t48"><svg viewBox="0 0 108 108">
+        <rect width="108" height="108" fill="#101010"/>
+        <g fill="none" stroke="#F2F1EC">
+          <circle cx="54" cy="54" r="30" stroke-width="5.5"/>
+          <ellipse cx="54" cy="54" rx="13.5" ry="30" stroke-width="3.5"/>
+          <line x1="24" y1="54" x2="84" y2="54" stroke-width="3.5"/>
+          <line x1="27.6" y1="38.5" x2="80.4" y2="38.5" stroke-width="2.5"/>
+          <line x1="27.6" y1="69.5" x2="80.4" y2="69.5" stroke-width="2.5"/>
+        </g>
+        <path d="M54,78 C47.5,69.5 39,62.5 39,51.5 A15,15 0 1 1 69,51.5 C69,62.5 60.5,69.5 54,78 Z"
+              fill="#FF4D00" stroke="#F2F1EC" stroke-width="3"/>
+        <circle cx="54" cy="51" r="5.5" fill="#101010" stroke="#F2F1EC" stroke-width="2.5"/>
+      </svg></div><small>48px</small></div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

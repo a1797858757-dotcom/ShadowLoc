@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!--
+      方案 C 是亮色、高对比的标识牌语言，不跟随系统深色：深色会让"纸 + 墨 + 橙"
+      这套关系失效，所以这里固定 Light，而不是 DayNight。
+      全局把组件圆角压成 0，对话框、输入框、按钮才会和主界面同一套方角语言。
+    -->
+    <style name="Theme.ShadowLoc" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/orange</item>
+        <item name="colorOnPrimary">@color/ink</item>
+        <item name="colorPrimaryContainer">@color/ink</item>
+        <item name="colorOnPrimaryContainer">@color/paper</item>
+        <item name="colorSecondary">@color/ink</item>
+        <item name="colorOnSecondary">@color/paper</item>
+        <item name="colorSurface">@color/paper</item>
+        <item name="colorOnSurface">@color/ink</item>
+        <item name="colorSurfaceVariant">@color/paper</item>
+        <item name="colorOnSurfaceVariant">@color/grey</item>
+        <item name="colorOutline">@color/ink</item>
+        <item name="colorOutlineVariant">@color/line</item>
+        <item name="colorError">@color/orange</item>
+        <item name="android:colorBackground">@color/paper</item>
+        <item name="colorOnBackground">@color/ink</item>
+
+        <item name="android:statusBarColor">@color/ink</item>
+        <item name="android:navigationBarColor">@color/ink</item>
+        <item name="android:windowLightStatusBar">false</item>
+
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.ShadowLoc.Small</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.ShadowLoc.Medium</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.ShadowLoc.Large</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.ShadowLoc.Large</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.ShadowLoc.Dialog</item>
+        <!--
+          关键：关闭 M3 elevation overlay（surface tint）。M3 默认把 colorPrimary
+          按海拔比例混进一切抬升表面（弹窗 24dp ≈ 混 10%），我们的 colorPrimary 是
+          极高饱和的安全橙 #FF4D00，混进纸色后就是弹窗上的那层桃色（实测 paper 与橙
+          α≈0.10 混合 = 截图采样值，三通道全部吻合）。设计语言是纯平纸面，关闭之。
+        -->
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="elevationOverlayColor">@color/paper</item>
+    </style>
+
+    <style name="ShapeAppearance.ShadowLoc.Small" parent="ShapeAppearance.Material3.SmallComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">0dp</item>
+    </style>
+
+    <style name="ShapeAppearance.ShadowLoc.Medium" parent="ShapeAppearance.Material3.MediumComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">0dp</item>
+    </style>
+
+    <style name="ShapeAppearance.ShadowLoc.Large" parent="ShapeAppearance.Material3.LargeComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">0dp</item>
+    </style>
+
+    <style name="ThemeOverlay.ShadowLoc.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorPrimary">@color/orange</item>
+        <item name="colorOnPrimary">@color/ink</item>
+        <item name="colorSurface">@color/paper</item>
+        <item name="colorOnSurface">@color/ink</item>
+        <!--
+          关键：弹窗是独立窗口，主题链不走 Activity 的 shape 三档与 surfaceContainer 系，
+          之前只覆盖了 High 一档，导致容器回落到 Material 默认的圆角与桃色。
+          这里把整套 token 全部压成纸色 + 方角，弹窗窗口内的所有组件才与主界面同语言。
+        -->
+        <item name="colorSurfaceContainerLowest">@color/paper</item>
+        <item name="colorSurfaceContainerLow">@color/paper</item>
+        <item name="colorSurfaceContainer">@color/paper</item>
+        <item name="colorSurfaceContainerHigh">@color/paper</item>
+        <item name="colorSurfaceContainerHighest">@color/paper</item>
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.ShadowLoc.Small</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.ShadowLoc.Medium</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.ShadowLoc.Large</item>
+        <!--
+          关键：M3 弹窗容器的圆角走的是 CornerExtraLarge 档（28dp），不是 Large/Medium/Small 三档。
+          之前没覆盖这一档，真机上弹窗一直是默认大圆角——这就是「弹窗和主界面 UI 不一致」的元凶。
+        -->
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.ShadowLoc.Large</item>
+        <!--
+          关键：把弹窗默认样式（alertDialogStyle）重定向到自家样式。
+          MaterialAlertDialogBuilder 的容器背景色来自默认样式里的 backgroundTint 项，
+          官方值是 @macro → ?attr/colorSurfaceContainerHigh——走 attr 解析。
+          Android 12+ 壁纸取色 / 厂商主题引擎（HyperOS 等）会在运行时覆盖这类 M3 颜色 attr，
+          导致正文底色变成壁纸衍生的桃色（标题条是直接画 @drawable 所以不受影响）。
+          这里改成直接 @color 色值，任何外层机制都无法再覆盖。
+        -->
+        <item name="alertDialogStyle">@style/MaterialAlertDialog.ShadowLoc</item>
+        <!-- 双保险：弹窗主题再关一次 overlay（弹窗独立窗口只继承 overlay 前半段，不继承 Activity 主题） -->
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="elevationOverlayColor">@color/paper</item>
+        <!-- 方案 C「墨头橙线」：标题条整条墨底 + 橙色压线 -->
+        <item name="materialAlertDialogTitlePanelStyle">@style/MaterialAlertDialog.ShadowLoc.TitlePanel</item>
+        <!-- 负/中性按钮墨色字，正面按钮保持 colorPrimary 橙 -->
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.ShadowLoc.DialogBtnInk</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.ShadowLoc.DialogBtnInk</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/TextAppearance.ShadowLoc.DialogTitle</item>
+        <item name="materialAlertDialogBodyTextStyle">@style/TextAppearance.ShadowLoc.DialogBody</item>
+    </style>
+
+    <!-- 墨头：整条标题区铺墨底，底部压 3dp 橙线 -->
+    <style name="MaterialAlertDialog.ShadowLoc.TitlePanel" parent="MaterialAlertDialog.Material3.Title.Panel">
+        <item name="android:background">@drawable/dialog_title_band</item>
+    </style>
+
+    <!--
+      弹窗默认样式：容器背景/圆角全部用直接引用（@color、@style），
+      不再经 ?attr 二跳解析，屏蔽 Android 12+ 壁纸取色与厂商主题覆盖。
+      layout（m3_alert_dialog）与 inset 从官方 MaterialAlertDialog.Material3 继承。
+    -->
+    <style name="MaterialAlertDialog.ShadowLoc" parent="MaterialAlertDialog.Material3">
+        <item name="backgroundTint">@color/paper</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.ShadowLoc.Large</item>
+    </style>
+
+    <!-- 负 / 中性按钮：墨色字（正面按钮用默认 colorPrimary 橙） -->
+    <style name="Widget.ShadowLoc.DialogBtnInk" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/ink</item>
+    </style>
+
+    <!--
+      弹窗标题/正文样式的 parent 必须继承官方的 MaterialAlertDialog.Material3.*.Text：
+      m3_alert_dialog_title.xml 里的 DialogTitle 没写 layout_width，全靠这条样式链携带。
+      之前 parent 用了普通 TextAppearance.Material3.TitleLarge，导致所有弹窗
+      show() 时抛「You must supply a layout_width attribute」直接闪退。
+      注意：样式里的 android:textAppearance 应用顺序晚于 style 属性本身，
+      所以字号/颜色/字重必须下沉到内层 TextAppearance，写在 style 上会被官方
+      textAppearance（TitleLarge 24sp 等）覆盖。
+    -->
+    <style name="TextAppearance.ShadowLoc.DialogTitle" parent="MaterialAlertDialog.Material3.Title.Text">
+        <item name="android:textAppearance">@style/TextAppearance.ShadowLoc.DialogTitleText</item>
+    </style>
+
+    <style name="TextAppearance.ShadowLoc.DialogTitleText" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textColor">@color/paper</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:letterSpacing">0.02</item>
+    </style>
+
+    <style name="TextAppearance.ShadowLoc.DialogBody" parent="MaterialAlertDialog.Material3.Body.Text">
+        <item name="android:textAppearance">@style/TextAppearance.ShadowLoc.DialogBodyText</item>
+    </style>
+
+    <style name="TextAppearance.ShadowLoc.DialogBodyText" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:lineSpacingMultiplier">1.35</item>
+    </style>
+
+    <!-- 输入弹窗统一：方角 outlined、默认细墨线、聚焦转橙、hint 浮起为橙 -->
+    <style name="Widget.ShadowLoc.InputBox" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxCornerRadiusTopStart">0dp</item>
+        <item name="boxCornerRadiusTopEnd">0dp</item>
+        <item name="boxCornerRadiusBottomStart">0dp</item>
+        <item name="boxCornerRadiusBottomEnd">0dp</item>
+        <item name="boxStrokeColor">@color/input_stroke</item>
+        <item name="boxStrokeWidth">1dp</item>
+        <item name="boxStrokeWidthFocused">2dp</item>
+        <item name="hintTextColor">@color/orange</item>
+        <item name="android:textColorHint">@color/grey</item>
+    </style>
+
+    <!-- 数字与拉丁字母用 Anton（压缩体），中文由系统黑体接住 -->
+    <style name="TextFigure">
+        <item name="android:fontFamily">@font/anton</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:letterSpacing">0.01</item>
+    </style>
+
+    <style name="TextLabel">
+        <item name="android:textSize">11sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/grey</item>
+        <item name="android:letterSpacing">0.08</item>
+    </style>
+
+</resources>

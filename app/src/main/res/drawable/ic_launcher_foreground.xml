@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  瞬影图标 · 方案 A（纸底墨球 + 橙色定位针）
+  构图参考影梭（地球 + 定位针），配色沿用纸 / 墨 / 安全橙。
+  全部笔画落在中心 66dp 安全区内，圆形 / 圆角方形遮罩都不会裁切。
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- 地球外环 -->
+    <path
+        android:pathData="M24,54 a30,30 0 1,0 60,0 a30,30 0 1,0 -60,0"
+        android:strokeColor="#101010"
+        android:strokeWidth="5.5" />
+
+    <!-- 中央经线 -->
+    <path
+        android:pathData="M40.5,54 a13.5,30 0 1,0 27,0 a13.5,30 0 1,0 -27,0"
+        android:strokeColor="#101010"
+        android:strokeWidth="3.5" />
+
+    <!-- 赤道 -->
+    <path
+        android:pathData="M24,54 L84,54"
+        android:strokeColor="#101010"
+        android:strokeWidth="3.5" />
+
+    <!-- 两条纬线（端点收在弦上，不越出外环） -->
+    <path
+        android:pathData="M28.3,38.5 L79.7,38.5"
+        android:strokeColor="#101010"
+        android:strokeWidth="2.5" />
+    <path
+        android:pathData="M28.3,69.5 L79.7,69.5"
+        android:strokeColor="#101010"
+        android:strokeWidth="2.5" />
+
+    <!-- 水滴定位针 -->
+    <path
+        android:pathData="M54,78 C47.5,69.5 39,62.5 39,51.5 A15,15 0 1,1 69,51.5 C69,62.5 60.5,69.5 54,78 Z"
+        android:fillColor="#FF4D00"
+        android:strokeColor="#101010"
+        android:strokeWidth="3" />
+
+    <!-- 针孔 -->
+    <path
+        android:pathData="M48.5,51 a5.5,5.5 0 1,0 11,0 a5.5,5.5 0 1,0 -11,0"
+        android:fillColor="#F2F1EC"
+        android:strokeColor="#101010"
+        android:strokeWidth="2.5" />
+</vector>

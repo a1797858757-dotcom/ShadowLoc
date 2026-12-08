@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>方案 A · 测绘仪</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --void:#0B0F12; --plate:#121A1F; --plate-2:#0E1519;
+    --rule:#26363E; --rule-soft:#1A252B;
+    --chalk:#E8EAE4; --dim:#7B8A92; --brass:#C9A227; --alarm:#B4562F;
+    --sans:"Archivo","Noto Sans SC",system-ui,sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,monospace;
+  }
+  body{
+    background:#07090B; color:var(--chalk); font-family:var(--sans);
+    min-height:100vh; padding:38px 20px 56px;
+    background-image:radial-gradient(120% 60% at 50% 0%,#101a20 0%,#07090B 70%);
+  }
+  .stage{max-width:840px;margin:0 auto}
+  .stage-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:14px;padding-bottom:18px;border-bottom:1px solid var(--rule-soft)}
+  .stage-name{font-size:19px;font-weight:700;letter-spacing:.02em}
+  .stage-name span{color:var(--brass);margin-right:10px}
+  .stage-note{font-size:13px;line-height:1.7;color:var(--dim);max-width:52ch}
+  .swatches{display:flex;gap:6px;margin-left:auto}
+  .sw{width:22px;height:22px;border-radius:2px;border:1px solid rgba(255,255,255,.14)}
+
+  .phones{display:flex;gap:26px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+  .phone{
+    width:364px;flex:0 0 auto;background:#000;border-radius:32px;padding:9px;
+    box-shadow:0 0 0 1px #1d262b, 0 26px 60px -20px rgba(0,0,0,.9);
+  }
+  .screen{
+    position:relative;height:722px;border-radius:24px;overflow:hidden;
+    background:var(--void);display:flex;flex-direction:column;
+    background-image:
+      repeating-linear-gradient(0deg,transparent 0 23px,rgba(38,54,62,.24) 23px 24px),
+      repeating-linear-gradient(90deg,transparent 0 23px,rgba(38,54,62,.24) 23px 24px);
+  }
+  .statusbar{display:flex;justify-content:space-between;align-items:center;padding:9px 18px 4px;font-size:11px;color:var(--dim);font-family:var(--mono)}
+  .statusbar .bars{display:flex;gap:4px;align-items:flex-end}
+  .statusbar .bars i{display:block;width:3px;background:var(--dim);border-radius:1px}
+  .statusbar .bars i:nth-child(1){height:4px}.statusbar .bars i:nth-child(2){height:6px}.statusbar .bars i:nth-child(3){height:8px}
+
+  /* ---------- 主界面 ---------- */
+  .a-head{display:flex;justify-content:space-between;align-items:flex-start;padding:14px 18px 12px;border-bottom:1px solid var(--rule)}
+  .a-brand{font-size:20px;font-weight:700;letter-spacing:.06em}
+  .a-brand small{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--dim);margin-top:3px;font-weight:400}
+  .a-state{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--brass);border:1px solid rgba(201,162,39,.45);padding:5px 9px;border-radius:2px}
+  .a-state i{width:6px;height:6px;background:var(--brass);border-radius:50%;box-shadow:0 0 8px rgba(201,162,39,.8)}
+
+  .a-read{position:relative;padding:22px 18px 16px 30px;border-bottom:1px solid var(--rule)}
+  .a-ruler{position:absolute;left:0;top:22px;bottom:16px;width:16px;background:repeating-linear-gradient(180deg,var(--rule) 0 1px,transparent 1px 9px)}
+  .a-ruler::after{content:"";position:absolute;left:0;right:0;top:54px;height:1px;background:var(--brass)}
+  .a-target{display:flex;align-items:center;gap:10px;color:var(--dim);font-size:11px;font-family:var(--mono);letter-spacing:.08em;margin-bottom:8px}
+  .a-cross{width:16px;height:16px;flex:0 0 auto;color:var(--brass)}
+  .a-fig{font-family:var(--mono);font-size:33px;font-weight:500;letter-spacing:.01em;line-height:1.22;font-variant-numeric:tabular-nums}
+  .a-fig .frac{color:var(--dim)}
+  .a-sub{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-family:var(--mono);font-size:11px;color:var(--dim)}
+  .a-acc{display:flex;gap:3px}
+  .a-acc i{width:9px;height:5px;background:var(--rule)}
+  .a-acc i.on{background:var(--brass)}
+
+  .a-inject{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid var(--rule);gap:10px}
+  .a-inject b{font-size:13px;font-weight:500;color:var(--chalk)}
+  .a-chips{display:flex;gap:6px}
+  .a-chip{font-family:var(--mono);font-size:10px;color:var(--dim);border:1px solid var(--rule);padding:3px 6px;border-radius:2px}
+  .a-chip.on{color:var(--brass);border-color:rgba(201,162,39,.4)}
+
+  .a-actions{padding:16px 18px 0}
+  .a-start{
+    display:block;width:100%;padding:15px;background:rgba(201,162,39,.1);color:var(--brass);
+    border:1px solid var(--brass);border-radius:2px;font-family:var(--sans);font-size:15px;font-weight:600;letter-spacing:.06em;
+    cursor:pointer;text-align:center;transition:background .15s,color .15s;
+  }
+  .a-start:hover{background:var(--brass);color:#0B0F12}
+  .a-start:focus-visible{outline:2px solid var(--chalk);outline-offset:3px}
+
+  .a-speed{display:flex;margin-top:10px;border:1px solid var(--rule)}
+  .a-speed button{
+    flex:1;padding:10px 0;background:none;border:0;border-right:1px solid var(--rule);
+    color:var(--dim);font-family:var(--sans);font-size:12px;cursor:pointer;
+  }
+  .a-speed button:last-child{border-right:0}
+  .a-speed button[aria-pressed="true"]{background:rgba(201,162,39,.08);color:var(--chalk);box-shadow:inset 0 -2px 0 var(--brass)}
+  .a-speed button:focus-visible{outline:2px solid var(--chalk);outline-offset:-3px}
+
+  .a-fav{padding:18px 18px 0;flex:1;overflow:hidden}
+  .a-fav h2{font-size:12px;font-weight:500;letter-spacing:.1em;color:var(--dim);margin-bottom:6px}
+  .a-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--rule-soft)}
+  .a-row i{width:5px;height:5px;background:var(--brass);flex:0 0 auto}
+  .a-row .nm{font-size:14px;flex:1}
+  .a-row .cd{font-family:var(--mono);font-size:10px;color:var(--dim)}
+
+  .a-foot{display:flex;gap:8px;padding:14px 18px 18px;border-top:1px solid var(--rule);background:var(--plate)}
+  .a-foot button{
+    flex:1;padding:12px;background:none;border:1px solid var(--rule);color:var(--chalk);
+    font-family:var(--sans);font-size:13px;border-radius:2px;cursor:pointer;
+  }
+  .a-foot button.ghost{color:var(--dim)}
+  .a-foot button:focus-visible{outline:2px solid var(--chalk);outline-offset:2px}
+
+  /* ---------- 选点页 ---------- */
+  .a-top{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--rule)}
+  .a-back{background:none;border:0;color:var(--dim);font-size:18px;cursor:pointer;padding:0 2px}
+  .a-title{font-size:15px;font-weight:600}
+  .a-src{display:flex;gap:0;margin-left:auto;border:1px solid var(--rule)}
+  .a-src span{font-size:11px;padding:5px 9px;color:var(--dim);border-right:1px solid var(--rule);cursor:pointer}
+  .a-src span:last-child{border-right:0}
+  .a-src span.on{color:var(--brass);background:rgba(201,162,39,.08)}
+
+  .a-search{display:flex;gap:8px;padding:12px 16px}
+  .a-input{
+    flex:1;display:flex;align-items:center;gap:8px;border:1px solid var(--rule);padding:0 10px;
+    background:var(--plate-2);
+  }
+  .a-input input{
+    flex:1;background:none;border:0;color:var(--chalk);font-family:var(--sans);font-size:13px;padding:10px 0;outline:none;
+  }
+  .a-input input::placeholder{color:#54646C}
+  .a-go{padding:0 14px;background:none;border:1px solid var(--rule);color:var(--chalk);font-size:12px;cursor:pointer}
+  .a-go:hover{border-color:var(--brass);color:var(--brass)}
+
+  .a-mapwrap{position:relative;flex:1;overflow:hidden;border-bottom:1px solid var(--rule)}
+  .a-map{display:block;width:100%;height:100%}
+  .a-scale{position:absolute;left:16px;bottom:14px;font-family:var(--mono);font-size:10px;color:var(--dim);display:flex;align-items:center;gap:6px}
+  .a-scale b{display:block;width:44px;height:1px;background:var(--dim);position:relative}
+  .a-scale b::before,.a-scale b::after{content:"";position:absolute;width:1px;height:5px;background:var(--dim);bottom:0}
+  .a-scale b::after{right:0}
+
+  .a-results{position:absolute;left:12px;right:12px;top:12px;background:rgba(14,21,25,.96);border:1px solid var(--rule);box-shadow:0 12px 28px -10px #000}
+  .a-results div{display:flex;flex-direction:column;gap:2px;padding:9px 12px;border-bottom:1px solid var(--rule-soft);cursor:pointer}
+  .a-results div:last-child{border-bottom:0}
+  .a-results div.hi{background:rgba(201,162,39,.08)}
+  .a-results b{font-size:13px;font-weight:500}
+  .a-results small{font-family:var(--mono);font-size:10px;color:var(--dim)}
+
+  .a-confirm{display:flex;align-items:center;gap:10px;padding:12px 16px 16px;background:var(--plate)}
+  .a-confirm .cd{font-family:var(--mono);font-size:11px;color:var(--dim);line-height:1.5}
+  .a-confirm .cd b{color:var(--chalk);font-weight:500}
+  .a-confirm button{margin-left:auto;padding:11px 18px;font-size:13px;border-radius:2px;cursor:pointer;font-family:var(--sans)}
+  .a-cancel{background:none;border:1px solid var(--rule);color:var(--dim)}
+  .a-ok{background:var(--brass);border:1px solid var(--brass);color:#0B0F12;font-weight:600;margin-left:8px!important}
+
+  @media (max-width:900px){
+    body{padding:24px 12px 40px}
+    .swatches{margin-left:0}
+    .phone{width:100%;max-width:390px}
+    .screen{height:auto;min-height:700px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <header class="stage-head">
+    <p class="stage-name"><span>A</span>测绘仪</p>
+    <p class="stage-note">把坐标当仪表读数：左侧刻度、黄铜准星、等宽数字，末两位小数压暗表示精度到米。整屏只有黄铜一种彩色。</p>
+    <div class="swatches">
+      <i class="sw" style="background:#0B0F12"></i><i class="sw" style="background:#121A1F"></i>
+      <i class="sw" style="background:#26363E"></i><i class="sw" style="background:#C9A227"></i>
+      <i class="sw" style="background:#E8EAE4"></i>
+    </div>
+  </header>
+
+  <div class="phones">
+    <!-- 主界面 -->
+    <figure class="phone">
+      <div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="bars"><i></i><i></i><i></i></span></div>
+
+        <div class="a-head">
+          <div class="a-brand">影位<small>SHADOWLOC</small></div>
+          <div class="a-state"><i></i>已授权</div>
+        </div>
+
+        <div class="a-read">
+          <div class="a-ruler"></div>
+          <div class="a-target">
+            <svg class="a-cross" viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="8" cy="8" r="5.2" fill="none" stroke="currentColor" stroke-width="1"/>
+              <circle cx="8" cy="8" r="1.3" fill="currentColor"/>
+              <path d="M8 0v4M8 12v4M0 8h4M12 8h4" stroke="currentColor" stroke-width="1"/>
+            </svg>
+            当前注入点
+          </div>
+          <div class="a-fig">39.9092<span class="frac">30</span><br>116.3974<span class="frac">28</span></div>
+          <div class="a-sub">
+            <span>GCJ-02</span>
+            <span>精度 ±3.4 m</span>
+          </div>
+        </div>
+
+        <div class="a-inject">
+          <b>未开始注入</b>
+          <div class="a-chips"><span class="a-chip">gps</span><span class="a-chip">network</span></div>
+        </div>
+
+        <div class="a-actions">
+          <button class="a-start">开始模拟</button>
+          <div class="a-speed" role="group" aria-label="摇杆移动速度">
+            <button aria-pressed="true">步行</button>
+            <button aria-pressed="false">跑步</button>
+            <button aria-pressed="false">骑行</button>
+            <button aria-pressed="false">驾车</button>
+          </div>
+        </div>
+
+        <div class="a-fav">
+          <h2>收藏</h2>
+          <div class="a-row"><i></i><span class="nm">公司</span><span class="cd">39.9082, 116.4001</span></div>
+          <div class="a-row"><i></i><span class="nm">家</span><span class="cd">39.9613, 116.3411</span></div>
+          <div class="a-row"><i></i><span class="nm">测试用湿地</span><span class="cd">39.8845, 116.4213</span></div>
+        </div>
+
+        <div class="a-foot">
+          <button>地图选点</button>
+          <button class="ghost">输入坐标</button>
+        </div>
+      </div>
+    </figure>
+
+    <!-- 选点页 -->
+    <figure class="phone">
+      <div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="bars"><i></i><i></i><i></i></span></div>
+
+        <div class="a-top">
+          <button class="a-back" aria-label="返回">‹</button>
+          <span class="a-title">选点</span>
+          <div class="a-src"><span class="on">高德</span><span>百度</span><span>免Key</span></div>
+        </div>
+
+        <div class="a-search">
+          <label class="a-input">
+            <input type="search" placeholder="搜索地点或地址" value="青岛旅游集团">
+          </label>
+          <button class="a-go">搜索</button>
+        </div>
+
+        <div class="a-mapwrap">
+          <svg class="a-map" viewBox="0 0 320 300" preserveAspectRatio="xMidYMid slice" aria-label="地图示意">
+            <rect width="320" height="300" fill="#0E1519"/>
+            <path d="M-10 216C52 196 88 236 150 208s96-40 180-22" stroke="#1C3A43" stroke-width="20" fill="none"/>
+            <g stroke="#2B4049" stroke-width="2">
+              <path d="M0 120H320M0 58H320M124 0V300M232 0V300"/>
+            </g>
+            <g stroke="#233640" stroke-width="1">
+              <path d="M0 88H320M0 152H320M0 182H320M62 0V300M188 0V300M280 0V300"/>
+            </g>
+            <path d="M42 0 132 300M196 0 268 300" stroke="#2B4049" stroke-width="2"/>
+            <g stroke="#C9A227" fill="none">
+              <circle cx="160" cy="150" r="10" stroke-width="1.4"/>
+              <path d="M160 126v12M160 162v12M136 150h12M172 150h12" stroke-width="1.4"/>
+            </g>
+            <circle cx="160" cy="150" r="2.6" fill="#C9A227"/>
+          </svg>
+
+          <div class="a-results">
+            <div class="hi"><b>青岛旅游集团</b><small>市南区 · 香港中路</small></div>
+            <div><b>青岛旅游集团温泉度假酒店</b><small>即墨区 · 温泉镇</small></div>
+            <div><b>青岛城运文化旅游集团</b><small>崂山区 · 海尔路</small></div>
+          </div>
+
+          <div class="a-scale"><b></b>50 m</div>
+        </div>
+
+        <div class="a-confirm">
+          <div class="cd">选点<br><b>39.908231, 116.398117</b></div>
+          <button class="a-cancel">取消</button>
+          <button class="a-ok">确定</button>
+        </div>
+      </div>
+    </figure>
+  </div>
+</div>
+</body>
+</html>

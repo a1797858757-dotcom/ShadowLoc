@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>瞬影 · 弹窗设计方案确认</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F2F1EC;
+    --ink: #101010;
+    --orange: #FF4D00;
+    --line: #D5D4CE;
+    --grey: #6B6F72;
+    --paper-dim: #9C9C96;
+    --highlight: #FFE9E0;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+    padding: 48px 32px 64px;
+  }
+  .anton { font-family: Anton, 'Arial Narrow', sans-serif; letter-spacing: .04em; }
+
+  header { max-width: 1180px; margin: 0 auto 40px; }
+  .brand-row { display: flex; align-items: baseline; gap: 16px; border-bottom: 3px solid var(--ink); padding-bottom: 16px; }
+  .brand-row h1 { font-size: 40px; font-weight: 700; letter-spacing: .12em; }
+  .brand-row .latin { font-size: 18px; color: var(--grey); }
+  .brand-row .tag { margin-left: auto; background: var(--orange); color: var(--ink); font-weight: 700; font-size: 13px; padding: 6px 14px; }
+  header p.lead { margin-top: 14px; font-size: 14px; color: var(--grey); line-height: 1.7; }
+  header p.lead b { color: var(--ink); }
+
+  .plans { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  @media (max-width: 1020px) { .plans { grid-template-columns: 1fr; } }
+
+  .plan { border: 1.5px solid var(--ink); background: #fff; display: flex; flex-direction: column; }
+  .plan.recommended { border: 3px solid var(--orange); }
+  .plan-head { padding: 16px 18px 14px; border-bottom: 1.5px solid var(--ink); }
+  .plan-head .no { font-size: 26px; }
+  .plan-head h2 { font-size: 16px; margin-top: 4px; letter-spacing: .06em; }
+  .plan-head .rec { display: inline-block; margin-top: 8px; background: var(--orange); color: var(--ink); font-size: 11px; font-weight: 700; padding: 3px 10px; letter-spacing: .1em; }
+  .plan-body { flex: 1; background: #565650; padding: 22px 14px; display: flex; flex-direction: column; gap: 20px; align-items: center; }
+  .plan-notes { padding: 14px 18px 18px; border-top: 1.5px solid var(--ink); font-size: 12.5px; line-height: 1.8; color: var(--grey); }
+  .plan-notes b { color: var(--ink); }
+  .plan-notes .pros { color: var(--ink); }
+
+  /* 手机画布：弹窗浮在暗色遮罩上 */
+  .canvas { width: 100%; background: #3B3B38; padding: 10px; }
+  .stage { position: relative; background: linear-gradient(160deg, #75756F 0%, #5E5E59 100%); padding: 18px 12px 14px; min-height: 120px; }
+  .stage::before { content: '主界面（示意）'; position: absolute; top: 6px; left: 10px; font-size: 10px; color: rgba(255,255,255,.55); letter-spacing: .1em; }
+  .scrim { position: absolute; inset: 0; background: rgba(16,16,16,.42); }
+  .dialog { position: relative; margin: 18px auto 0; width: 92%; background: var(--paper); padding: 20px 18px 6px; box-shadow: 0 10px 28px rgba(0,0,0,.45); }
+
+  /* —— 方案 A：纯纸方角 —— */
+  .a .dialog { border-radius: 0; }
+  .dlg-title { font-size: 16.5px; font-weight: 700; color: var(--ink); letter-spacing: .02em; display: flex; align-items: center; }
+  .dlg-msg { margin-top: 10px; font-size: 13px; line-height: 1.6; color: var(--ink); }
+  .dlg-items { margin-top: 8px; }
+  .dlg-item { padding: 13px 2px; font-size: 13.5px; color: var(--ink); border-bottom: 1px solid var(--line); }
+  .dlg-item:last-child { border-bottom: none; }
+  .dlg-actions { display: flex; justify-content: flex-end; gap: 4px; margin-top: 6px; padding: 4px 0 12px; }
+  .btn-text { font-size: 13.5px; font-weight: 700; padding: 8px 12px; color: var(--orange); }
+  .btn-text.ink { color: var(--ink); }
+
+  /* —— 方案 B：墨框牌面 —— */
+  .b .dialog { border: 1.5px solid var(--ink); }
+  .b .dlg-title::before { content: ''; width: 9px; height: 9px; background: var(--orange); margin-right: 9px; flex: none; }
+  .b .dlg-head { border-bottom: 1px solid var(--ink); padding-bottom: 10px; }
+  .b .dlg-items { margin-top: 2px; }
+  .b .btn-fill { background: var(--orange); color: var(--ink); font-weight: 700; font-size: 13.5px; padding: 9px 16px; }
+  .b .btn-outline { border: 1px solid var(--ink); color: var(--ink); font-weight: 700; font-size: 13.5px; padding: 8px 14px; background: transparent; }
+
+  /* —— 方案 C：墨头橙线 —— */
+  .c .dialog { padding: 0 0 6px; }
+  .c .dlg-head { background: var(--ink); padding: 14px 18px; border-bottom: 3px solid var(--orange); }
+  .c .dlg-head .dlg-title { color: var(--paper); }
+  .c .dlg-content { padding: 8px 18px 0; }
+  .c .dlg-item { padding: 12px 2px; }
+
+  /* 输入弹窗共用 */
+  .input-box { margin-top: 12px; border: 1px solid var(--line); padding: 11px 12px; font-size: 13.5px; color: var(--grey); }
+  .input-box.focused { border: 2px solid var(--orange); color: var(--ink); }
+  .b .input-box { border-color: var(--ink); }
+
+  footer { max-width: 1180px; margin: 44px auto 0; border-top: 1.5px solid var(--ink); padding-top: 16px; font-size: 13px; color: var(--grey); line-height: 1.9; }
+  footer b { color: var(--ink); }
+  footer .k { background: var(--highlight); padding: 1px 6px; color: var(--ink); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand-row">
+    <h1>瞬影</h1>
+    <span class="latin anton">SHADOWLOC</span>
+    <span class="tag">弹窗设计 · 三选一确认</span>
+  </div>
+  <p class="lead">
+    诊断结论：<b>弹窗背景其实已经是纸色</b>（截图里的桃色来自手机护眼滤光，纸色被滤成桃色）；
+    真正没生效的是<b>圆角</b>——M3 弹窗圆角走的是 <b>shapeAppearanceCornerExtraLarge（28dp 大圆角档）</b>，
+    之前只覆盖了 Small / Medium / Large 三档，没盖住它。<b>三个方案都会把圆角修成方角</b>，差异只在标识强度。
+  </p>
+</header>
+
+<div class="plans">
+
+  <!-- 方案 A -->
+  <section class="plan">
+    <div class="plan-head">
+      <div class="no anton">A</div>
+      <h2>纯纸方角</h2>
+    </div>
+    <div class="plan-body">
+      <div class="canvas a">
+        <div class="stage">
+          <div class="scrim"></div>
+          <div class="dialog">
+            <div class="dlg-title">工具</div>
+            <div class="dlg-items">
+              <div class="dlg-item">开发者选项（当前已开启）</div>
+              <div class="dlg-item">adb 兜底命令</div>
+              <div class="dlg-item">悬浮摇杆授权（当前已授权）</div>
+            </div>
+            <div class="dlg-actions">
+              <span class="btn-text">关闭</span>
+            </div>
+          </div>
+          <div class="dialog" style="margin-top:14px;">
+            <div class="dlg-title">收藏地点</div>
+            <div class="input-box focused">青岛旅游集团</div>
+            <div class="dlg-actions">
+              <span class="btn-text ink">取消</span>
+              <span class="btn-text">保存</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="plan-notes">
+      <p class="pros"><b>特点：</b>完全按 v1.1.0 方案 C 的既有 token 交付，改动最小，只修圆角 bug。</p>
+      <p><b>代价：</b>纸底在你的护眼滤光下和 M3 默认色几乎无差别，弹窗「看不出换肤」；只能靠方角识别。</p>
+    </div>
+  </section>
+
+  <!-- 方案 B -->
+  <section class="plan recommended">
+    <div class="plan-head">
+      <div class="no anton">B</div>
+      <h2>墨框牌面</h2>
+      <span class="rec">推荐</span>
+    </div>
+    <div class="plan-body">
+      <div class="canvas b">
+        <div class="stage">
+          <div class="scrim"></div>
+          <div class="dialog">
+            <div class="dlg-head">
+              <div class="dlg-title">工具</div>
+            </div>
+            <div class="dlg-items">
+              <div class="dlg-item">开发者选项（当前已开启）</div>
+              <div class="dlg-item">adb 兜底命令</div>
+              <div class="dlg-item">悬浮摇杆授权（当前已授权）</div>
+            </div>
+            <div class="dlg-actions">
+              <span class="btn-outline">关闭</span>
+            </div>
+          </div>
+          <div class="dialog" style="margin-top:14px;">
+            <div class="dlg-head">
+              <div class="dlg-title">收藏地点</div>
+            </div>
+            <div class="input-box focused">青岛旅游集团</div>
+            <div class="dlg-actions">
+              <span class="btn-outline">取消</span>
+              <span class="btn-fill">保存</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="plan-notes">
+      <p class="pros"><b>特点：</b>1.5dp 墨色描边 + 标题左侧橙色方块记号（呼应主界面的 ▪ 标记）+ 标题下墨线 + 方角实心橙按钮。</p>
+      <p><b>代价：</b>实现需在代码里给弹窗窗口套描边背景（约 20 行辅助代码）；视觉比 A 重半档。</p>
+      <p><b>优势：</b>护眼滤光下依然一眼可辨——描边和橙块不受滤光影响。</p>
+    </div>
+  </section>
+
+  <!-- 方案 C -->
+  <section class="plan">
+    <div class="plan-head">
+      <div class="no anton">C</div>
+      <h2>墨头橙线</h2>
+    </div>
+    <div class="plan-body">
+      <div class="canvas c">
+        <div class="stage">
+          <div class="scrim"></div>
+          <div class="dialog">
+            <div class="dlg-head">
+              <div class="dlg-title">工具</div>
+            </div>
+            <div class="dlg-content">
+              <div class="dlg-items">
+                <div class="dlg-item">开发者选项（当前已开启）</div>
+                <div class="dlg-item">adb 兜底命令</div>
+                <div class="dlg-item">悬浮摇杆授权（当前已授权）</div>
+              </div>
+            </div>
+            <div class="dlg-actions" style="padding:4px 18px 12px;">
+              <span class="btn-text">关闭</span>
+            </div>
+          </div>
+          <div class="dialog" style="margin-top:14px;">
+            <div class="dlg-head">
+              <div class="dlg-title">收藏地点</div>
+            </div>
+            <div class="dlg-content">
+              <div class="input-box focused" style="margin-top:8px;">青岛旅游集团</div>
+            </div>
+            <div class="dlg-actions" style="padding:4px 18px 12px;">
+              <span class="btn-text ink">取消</span>
+              <span class="btn-text">保存</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="plan-notes">
+      <p class="pros"><b>特点：</b>标题条整条墨底纸字 + 3dp 橙色压线，牌头语言最重，和主界面 SHADOWLOC 牌头同构。</p>
+      <p><b>代价：</b>需要自定义标题布局，改动面最大；墨色标题条在暗色遮罩上对比度会被吃掉一截；信息密度高的 Key 弹窗会显得头重。</p>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <p><b>统一说明（三个方案共有的修复）：</b></p>
+  <p>① 圆角：弹窗主题补上 <span class="k">shapeAppearanceCornerExtraLarge → 0dp</span>，彻底压成方角；</p>
+  <p>② 桃色误会：你的截图经像素取样验证——主界面纸底被弹窗遮罩压暗 68% 后是 #A4A5A0，弹窗在遮罩上方保持原亮度，再叠加系统护眼滤色，纸底 #F2F1EC 即显示为 #F3DFD4 的「桃色」。纸底早已生效，只是滤光下看不出来；</p>
+  <p>③ 悬浮窗最小化失效是我上一轮漏翻转状态标志的低级 bug，与弹窗无关，已先行修复，随本次确认的方案一起打包 v1.1.4。</p>
+</footer>
+
+</body>
+</html>

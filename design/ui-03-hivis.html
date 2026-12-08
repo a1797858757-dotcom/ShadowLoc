@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>方案 C · 高可视标识</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --white:#F2F1EC; --ink:#101010; --orange:#FF4D00;
+    --line:#D5D4CE; --grey:#6B6F72;
+    --sans:"Inter","Noto Sans SC",system-ui,sans-serif;
+    --slab:"Anton","Noto Sans SC",system-ui,sans-serif;
+  }
+  body{
+    background:#DFDED8;color:var(--ink);font-family:var(--sans);
+    min-height:100vh;padding:38px 20px 56px;
+  }
+  .stage{max-width:840px;margin:0 auto}
+  .stage-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:14px;padding-bottom:18px;border-bottom:3px solid var(--ink)}
+  .stage-name{font-size:19px;font-weight:700}
+  .stage-name span{color:var(--orange);margin-right:10px}
+  .stage-note{font-size:13px;line-height:1.7;color:#55585B;max-width:52ch}
+  .swatches{display:flex;gap:6px;margin-left:auto}
+  .sw{width:22px;height:22px;border:1px solid rgba(0,0,0,.18)}
+
+  .phones{display:flex;gap:26px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+  .phone{
+    width:364px;flex:0 0 auto;background:#101010;border-radius:32px;padding:9px;
+    box-shadow:0 0 0 1px #000, 0 26px 54px -22px rgba(0,0,0,.6);
+  }
+  .screen{
+    position:relative;height:722px;border-radius:24px;overflow:hidden;background:var(--white);
+    display:flex;flex-direction:column;
+  }
+  .statusbar{display:flex;justify-content:space-between;align-items:center;padding:9px 18px 2px;font-size:11px;color:var(--grey);font-family:var(--sans)}
+  .statusbar .bars{display:flex;gap:4px;align-items:flex-end}
+  .statusbar .bars i{display:block;width:3px;background:var(--grey)}
+  .statusbar .bars i:nth-child(1){height:4px}.statusbar .bars i:nth-child(2){height:6px}.statusbar .bars i:nth-child(3){height:8px}
+
+  /* ---------- 主界面 ---------- */
+  .c-band{background:var(--ink);color:var(--white);padding:12px 18px 14px;display:flex;justify-content:space-between;align-items:flex-end}
+  .c-brand{font-size:26px;font-weight:700;letter-spacing:.06em;line-height:1}
+  .c-brand small{display:block;font-family:var(--slab);font-weight:400;font-size:13px;letter-spacing:.22em;color:#9C9C96;margin-top:6px}
+  .c-auth{display:flex;align-items:center;gap:6px;font-size:12px;background:var(--orange);color:var(--ink);padding:5px 8px;font-weight:600}
+  .c-auth.off{background:none;color:#8B8B85;border:2px solid #3A3A36}
+
+  .c-read{padding:16px 18px 14px;border-bottom:3px solid var(--ink)}
+  .c-status{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;margin-bottom:10px}
+  .c-status b{display:block;width:10px;height:10px;background:var(--orange)}
+  .c-fig{font-family:var(--slab);font-weight:400;font-size:40px;line-height:1.06;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+  .c-meta{display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:var(--grey);font-weight:500}
+
+  .c-actions{padding:16px 18px 0}
+  .c-go{
+    width:100%;padding:18px;background:var(--orange);color:var(--ink);border:3px solid var(--ink);
+    font-family:var(--sans);font-size:17px;font-weight:700;cursor:pointer;
+    box-shadow:5px 5px 0 var(--ink);transition:transform .1s,box-shadow .1s;
+  }
+  .c-go:active{transform:translate(5px,5px);box-shadow:0 0 0 var(--ink)}
+  .c-go:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+  .c-go.stop{background:var(--ink);color:var(--white)}
+
+  .c-duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .c-duo button{
+    padding:13px;background:none;border:2px solid var(--ink);color:var(--ink);
+    font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer;
+  }
+  .c-duo button:hover{background:var(--ink);color:var(--white)}
+  .c-duo button:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+
+  .c-speed{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:8px;border:2px solid var(--ink)}
+  .c-speed button{
+    padding:11px 0;background:none;border:0;border-right:2px solid var(--ink);
+    font-family:var(--sans);font-size:12px;font-weight:600;color:var(--ink);cursor:pointer;
+  }
+  .c-speed button:last-child{border-right:0}
+  .c-speed button[aria-pressed="true"]{background:var(--ink);color:var(--white)}
+  .c-speed button:focus-visible{outline:2px solid var(--orange);outline-offset:-4px}
+
+  .c-fav{flex:1;padding:18px 18px 0;overflow:hidden}
+  .c-fav h2{font-size:13px;font-weight:700;margin-bottom:8px}
+  .c-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .c-item i{width:9px;height:9px;background:var(--ink);flex:0 0 auto}
+  .c-item .nm{font-size:14px;font-weight:500}
+  .c-item .cd{font-size:11px;color:var(--grey);margin-left:auto;font-variant-numeric:tabular-nums}
+
+  .c-warn{background:var(--ink);color:var(--white);font-size:11px;line-height:1.6;padding:10px 18px}
+
+  /* ---------- 选点页 ---------- */
+  .c-top{background:var(--ink);color:var(--white);padding:8px 16px 10px;display:flex;align-items:center;gap:10px}
+  .c-top .bk{background:none;border:0;color:var(--white);font-size:20px;line-height:1;cursor:pointer;padding:0 4px}
+  .c-top .tt{font-size:15px;font-weight:600}
+  .c-top .st{margin-left:auto;font-size:11px;color:#9C9C96}
+
+  .c-srch{display:flex;gap:0;padding:14px 16px 10px}
+  .c-srch label{flex:1;display:flex;align-items:center;border:2px solid var(--ink);background:#FFF}
+  .c-srch input{flex:1;border:0;outline:none;background:none;padding:10px 10px;font-family:var(--sans);font-size:13px;color:var(--ink)}
+  .c-srch input::placeholder{color:#9A9A94}
+  .c-srch button{
+    border:2px solid var(--ink);border-left:0;background:var(--ink);color:var(--white);
+    padding:0 14px;font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer;
+  }
+
+  .c-tabs{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid var(--ink);margin:0 16px}
+  .c-tabs span{
+    text-align:center;padding:9px 0;font-size:12px;font-weight:600;color:var(--ink);
+    border-right:2px solid var(--ink);cursor:pointer;
+  }
+  .c-tabs span:last-child{border-right:0}
+  .c-tabs span.on{background:var(--orange)}
+
+  .c-mapwrap{position:relative;flex:1;margin:12px 0 0;border-top:2px solid var(--ink);overflow:hidden;background:#EDECE6}
+  .c-map{display:block;width:100%;height:100%}
+  .c-scale{position:absolute;left:16px;bottom:12px;font-size:10px;font-weight:600;color:#4A4D50;display:flex;align-items:center;gap:6px}
+  .c-scale b{display:block;width:42px;height:2px;background:#4A4D50;position:relative}
+  .c-scale b::before,.c-scale b::after{content:"";position:absolute;width:2px;height:6px;background:#4A4D50;bottom:0}
+  .c-scale b::after{right:0}
+
+  .c-results{
+    position:absolute;left:12px;right:12px;top:12px;background:var(--white);
+    border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);
+  }
+  .c-results div{display:flex;flex-direction:column;gap:1px;padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+  .c-results div:last-child{border-bottom:0}
+  .c-results div.hi{background:#FFE9E0}
+  .c-results b{font-size:13px;font-weight:600}
+  .c-results small{font-size:11px;color:var(--grey)}
+
+  .c-confirm{display:flex;align-items:center;gap:10px;padding:12px 16px 16px;border-top:2px solid var(--ink)}
+  .c-confirm .cd{font-size:10px;color:var(--grey);line-height:1.6;font-variant-numeric:tabular-nums}
+  .c-confirm .cd b{display:block;font-size:13px;color:var(--ink);font-weight:600;margin-top:2px}
+  .c-confirm button{
+    margin-left:auto;padding:12px 18px;border:2px solid var(--ink);background:none;
+    font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer;
+  }
+  .c-confirm button.ok{background:var(--orange);margin-left:8px}
+
+  @media (max-width:900px){
+    body{padding:24px 12px 40px}
+    .swatches{margin-left:0}
+    .phone{width:100%;max-width:390px}
+    .screen{height:auto;min-height:700px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <header class="stage-head">
+    <p class="stage-name"><span>C</span>高可视标识</p>
+    <p class="stage-note">借用电力与交通标识牌的语言：纯黑描边、超大数字、橙色只出现在「现在可以动手」的那一个按钮上，按下时按键真的会陷进去。</p>
+    <div class="swatches">
+      <i class="sw" style="background:#F2F1EC"></i><i class="sw" style="background:#101010"></i>
+      <i class="sw" style="background:#FF4D00"></i><i class="sw" style="background:#D5D4CE"></i>
+      <i class="sw" style="background:#6B6F72"></i>
+    </div>
+  </header>
+
+  <div class="phones">
+    <!-- 主界面 -->
+    <figure class="phone">
+      <div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="bars"><i></i><i></i><i></i></span></div>
+
+        <div class="c-band">
+          <div class="c-brand">影位<small>SHADOWLOC</small></div>
+          <div class="c-auth">已授权</div>
+        </div>
+
+        <div class="c-read">
+          <div class="c-status"><b></b>未开始注入</div>
+          <div class="c-fig">39.909230<br>116.397428</div>
+          <div class="c-meta"><span>GCJ-02</span><span>精度 ±3.4 m</span></div>
+        </div>
+
+        <div class="c-actions">
+          <button class="c-go">开始模拟</button>
+          <div class="c-duo">
+            <button>地图选点</button>
+            <button>输入坐标</button>
+          </div>
+          <div class="c-speed" role="group" aria-label="摇杆移动速度">
+            <button aria-pressed="true">步行</button>
+            <button aria-pressed="false">跑步</button>
+            <button aria-pressed="false">骑行</button>
+            <button aria-pressed="false">驾车</button>
+          </div>
+        </div>
+
+        <div class="c-fav">
+          <h2>收藏</h2>
+          <div class="c-item"><i></i><span class="nm">公司</span><span class="cd">39.9082, 116.4001</span></div>
+          <div class="c-item"><i></i><span class="nm">家</span><span class="cd">39.9613, 116.3411</span></div>
+          <div class="c-item"><i></i><span class="nm">测试用湿地</span><span class="cd">39.8845, 116.4213</span></div>
+        </div>
+
+        <div class="c-warn">长按收藏条目可以改名或删除。</div>
+      </div>
+    </figure>
+
+    <!-- 选点页 -->
+    <figure class="phone">
+      <div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="bars"><i></i><i></i><i></i></span></div>
+
+        <div class="c-top">
+          <button class="bk" aria-label="返回">‹</button>
+          <span class="tt">选点</span>
+          <span class="st">3 条结果</span>
+        </div>
+
+        <div class="c-srch">
+          <label><input type="search" value="青岛旅游集团" placeholder="搜索地点或地址"></label>
+          <button>搜索</button>
+        </div>
+
+        <div class="c-tabs"><span class="on">高德</span><span>百度</span><span>免Key</span></div>
+
+        <div class="c-mapwrap">
+          <svg class="c-map" viewBox="0 0 320 300" preserveAspectRatio="xMidYMid slice" aria-label="地图示意">
+            <rect width="320" height="300" fill="#EDECE6"/>
+            <path d="M-10 216C52 196 88 236 150 208s96-40 180-22" stroke="#D9E3DE" stroke-width="24" fill="none"/>
+            <g stroke="#CFCEC7" stroke-width="2">
+              <path d="M0 120H320M0 58H320M124 0V300M232 0V300"/>
+            </g>
+            <g stroke="#DEDDD6" stroke-width="1">
+              <path d="M0 88H320M0 152H320M0 182H320M62 0V300M188 0V300M280 0V300"/>
+            </g>
+            <path d="M42 0 132 300M196 0 268 300" stroke="#CFCEC7" stroke-width="2"/>
+            <g stroke="#101010" fill="none" stroke-width="2">
+              <circle cx="160" cy="150" r="12"/>
+              <path d="M160 122v16M160 162v16M132 150h16M172 150h16"/>
+            </g>
+            <rect x="154" y="144" width="12" height="12" fill="#FF4D00"/>
+          </svg>
+
+          <div class="c-results">
+            <div class="hi"><b>青岛旅游集团</b><small>市南区 · 香港中路</small></div>
+            <div><b>青岛旅游集团温泉度假酒店</b><small>即墨区 · 温泉镇</small></div>
+            <div><b>青岛城运文化旅游集团</b><small>崂山区 · 海尔路</small></div>
+          </div>
+
+          <div class="c-scale"><b></b>50 m</div>
+        </div>
+
+        <div class="c-confirm">
+          <div class="cd">选点坐标<b>39.908231, 116.398117</b></div>
+          <button>取消</button>
+          <button class="ok">确定</button>
+        </div>
+      </div>
+    </figure>
+  </div>
+</div>
+</body>
+</html>

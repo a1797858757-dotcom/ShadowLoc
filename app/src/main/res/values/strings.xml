@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">瞬影</string>
+    <string name="brand_latin">SHADOWLOC</string>
+
+    <string name="auth_on">已授权</string>
+    <string name="auth_off">未选择</string>
+    <string name="auth_dev_off">未开启</string>
+
+    <string name="status_idle">未开始注入</string>
+    <string name="status_running">运行中</string>
+    <string name="crs_gcj">GCJ-02</string>
+    <string name="meta_idle">未启动</string>
+
+    <string name="btn_start">开始模拟</string>
+    <string name="btn_stop">停止模拟</string>
+    <string name="btn_pick_map">地图选点</string>
+    <string name="btn_input_coord">输入坐标</string>
+
+    <string name="speed_walk">步行</string>
+    <string name="speed_run">跑步</string>
+    <string name="speed_bike">骑行</string>
+    <string name="speed_drive">驾车</string>
+
+    <string name="fav_title">收藏</string>
+    <string name="btn_fav_add">+ 收藏当前</string>
+    <string name="fav_empty">还没有收藏。选好位置后点「收藏当前」</string>
+    <string name="footer_hint">长按收藏条目可改名或删除</string>
+    <string name="btn_tools">工具 ›</string>
+    <string name="version_prefix">v%s</string>
+
+    <string name="pick_title">选点</string>
+    <string name="pick_search_hint">搜索地点或地址</string>
+    <string name="btn_search">搜索</string>
+    <string name="src_amap">高德</string>
+    <string name="src_baidu">百度</string>
+    <string name="src_tile">免Key</string>
+    <string name="pick_coord_label">选点坐标</string>
+    <string name="pick_tap_hint">点击地图选点</string>
+    <string name="btn_key">Key</string>
+    <string name="btn_cancel">取消</string>
+    <string name="btn_confirm">确定</string>
+    <string name="back">‹</string>
+</resources>
