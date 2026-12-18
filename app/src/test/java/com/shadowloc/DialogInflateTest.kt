@@ -27,7 +27,7 @@ class DialogInflateTest {
         R.style.Theme_ShadowLoc
     )
 
-    /** 纯文字弹窗（引导 / adb / 工具菜单） */
+    /** 纯文字弹窗（引导 / adb / 设置菜单） */
     @Test
     fun simpleDialog_shows() {
         MaterialAlertDialogBuilder(themedContext())
@@ -38,11 +38,11 @@ class DialogInflateTest {
             .show()
     }
 
-    /** 列表弹窗（工具菜单 setItems） */
+    /** 列表弹窗（设置菜单 setItems） */
     @Test
     fun itemsDialog_shows() {
         MaterialAlertDialogBuilder(themedContext())
-            .setTitle("工具")
+            .setTitle("设置")
             .setItems(arrayOf("a", "b", "c"), null)
             .setNegativeButton("关闭", null)
             .show()

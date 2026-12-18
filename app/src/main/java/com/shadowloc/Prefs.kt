@@ -96,6 +96,11 @@ object Prefs {
     }
 
     fun setFavorites(c: Context, list: List<Fav>) {
+        sp(c).edit().putString(K_FAV, favoritesToJson(list)).apply()
+    }
+
+    /** 导出为空数组表示「无收藏」，导入时也能安全还原 */
+    fun favoritesToJson(list: List<Fav>): String {
         val arr = JSONArray()
         list.forEach {
             arr.put(
@@ -105,6 +110,21 @@ object Prefs {
                     .put("lng", it.lng)
             )
         }
-        sp(c).edit().putString(K_FAV, arr.toString()).apply()
+        return arr.toString()
     }
+
+    /**
+     * 解析导出的 JSON 数组；只接受 name/lat/lng 都合法的条目，最多取前 20 个。
+     * 返回 null 表示格式不合法（不是数组或 JSON 解析失败）。
+     */
+    fun parseFavoritesJson(raw: String): List<Fav>? = runCatching {
+        val arr = JSONArray(raw.trim())
+        (0 until arr.length()).mapNotNull { i ->
+            val o = arr.optJSONObject(i) ?: return@mapNotNull null
+            val lat = o.optDouble("lat", Double.NaN)
+            val lng = o.optDouble("lng", Double.NaN)
+            if (lat.isNaN() || lng.isNaN()) return@mapNotNull null
+            Fav(o.optString("name").ifBlank { "收藏点 ${i + 1}" }, lat, lng)
+        }.take(20)
+    }.getOrNull()
 }

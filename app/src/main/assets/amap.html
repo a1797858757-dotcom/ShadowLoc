@@ -8,11 +8,6 @@
         html, body { margin: 0; padding: 0; height: 100%; background: #eef1f6;
             font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
         #map { height: 100%; width: 100%; }
-        .bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 14px;
-            background: rgba(255,255,255,.96); box-shadow: 0 -1px 8px rgba(0,0,0,.08);
-            border-radius: 14px 14px 0 0; }
-        .coord { font-weight: 600; font-size: 15px; color: #1b1f2a; }
-        .hint { font-size: 12px; color: #8a90a0; margin-top: 2px; }
         .err { padding: 28px 20px; font-size: 14px; line-height: 1.9; color: #c0392b; }
     </style>
     <script>
@@ -28,14 +23,9 @@
 </head>
 <body>
 <div id="map"></div>
-<div class="bar" id="bar">
-    <div class="coord" id="coord">坐标加载中…</div>
-    <div class="hint">轻点地图选点，可拖动标记微调 · GCJ-02</div>
-</div>
 <script>
     (function () {
         if (typeof AMap === 'undefined' || !AMap.Map) {
-            document.getElementById('bar').style.display = 'none';
             document.getElementById('map').innerHTML =
                 '<div class="err">高德 JS API 未能加载。<br><br>' +
                 '常见原因：<br>' +
@@ -56,8 +46,6 @@
 
         function report(pos) {
             if (!pos) return;
-            document.getElementById('coord').textContent =
-                pos.lng.toFixed(6) + ', ' + pos.lat.toFixed(6);
             try { Bridge.onPick(pos.lat, pos.lng); } catch (e) {}
         }
 

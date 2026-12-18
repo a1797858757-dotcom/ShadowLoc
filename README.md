@@ -1,5 +1,7 @@
 # 瞬影 ShadowLoc
 
+> **v1.2.0** — 右下角「工具 ›」改为「设置 ›」，四项：Key 设置 / 收藏管理（重命名·删除·JSON 导入导出）/ 一键自检（含 adb 命令复制）/ 关于（版本检查 GitHub Releases · 仓库 · 作者邮箱 1797858757@qq.com）。地图选点页删掉网页自带坐标条，消除与原生坐标、SDK 版权条的文字重叠。版本号 1.2.0（versionCode 9）。应用名：**瞬影**（牌头英文保留 SHADOWLOC）。
+>
 > **v1.1.6** — 弹窗桃色真根因修复：关闭 M3 elevation overlay（surface tint）——M3 默认把 colorPrimary（安全橙）按海拔 ~10% 混入弹窗容器（paper ⊕ 橙 α≈0.10 = #F3DFD4，与截图采样三通道吻合）。版本号 1.1.6（versionCode 8）。应用名：**瞬影**（牌头英文保留 SHADOWLOC）。
 >
 > **v1.1.5** — 弹窗容器背景改为直接色值（绕开 `?attr/colorSurfaceContainerHigh`，屏蔽 Android 12+ 壁纸取色/厂商主题覆盖导致的桃色正文）+ 悬浮窗最小化钮支持任意拖动。版本号 1.1.5（versionCode 7）。应用名：**瞬影**（牌头英文保留 SHADOWLOC）。
@@ -85,7 +87,7 @@ Anton 没有中文字形，两者混排时正好形成"仪表读数 + 说明文�
 图标同时导出了 `design/icon-512.png`（512×512 位图）与 `design/icon-preview.html`（圆形 / 圆角方形遮罩对照、48/72/96dp 缩略）。
 图标只放在 `mipmap-anydpi`（minSdk 26，无需旧版 PNG 兜底），`monochrome` 层复用同一矢量供主题图标使用。
 
-主界面的"开发者选项 / adb / 悬浮摇杆"三个入口收进了右下角**工具 ›**，避免杂项按钮抢走读数区的注意力；
+主界面的杂项入口收进右下角**设置 ›**：Key 设置 / 收藏管理（JSON 导入导出）/ 一键自检 / 关于，避免杂项按钮抢走读数区的注意力；
 顶部"已授权 / 未选择"徽章本身可点，点一下直接回到授权引导流程。
 
 > **本轮状态**：UI 与图标改完、已出包（v1.1.0），`assembleDebug` / 单测 / `lintDebug` 全部通过。
@@ -198,7 +200,7 @@ adb shell dumpsys location | grep -A5 "last location"
 | `GeoSearch.kt` | 地点搜索：高德 v5（带地图中心距离加权）→ Photon → Nominatim 三级降级，统一输出 GCJ-02 |
 | `Prefs.kt` | 本地存储；收藏点是 `Fav(name, lat, lng)`，JSON 序列化，兼容旧的 `lat,lng;…` 格式 |
 | `MockUtils.kt` | app-op `android:mock_location` 授权检测、开发者选项检测、adb 提示 |
-| `MainActivity.kt` | 牌头徽章 / 读数区 / 主按钮两态 / 速度分格 / 收藏台账；杂项入口收进「工具」对话框 |
+| `MainActivity.kt` | 牌头徽章 / 读数区 / 主按钮两态 / 速度分格 / 收藏台账；杂项入口收进「设置」对话框（Key / 收藏管理 / 自检 / 关于） |
 | `res/values/themes.xml` | 方案 C 的颜色与形状令牌：全局 0 圆角、墨色状态栏、方角对话框 |
 | `design/ui-03-hivis.html` | 方案 C 的设计原型（主界面 + 选点页并排），也是本次落地的依据 |
 

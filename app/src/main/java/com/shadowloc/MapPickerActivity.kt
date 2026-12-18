@@ -12,7 +12,6 @@ import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -331,36 +330,6 @@ class MapPickerActivity : AppCompatActivity() {
     }
 
     private fun showKeyDialog() {
-        val view = layoutInflater.inflate(R.layout.dialog_keys, null)
-        val etAmap = view.findViewById<EditText>(R.id.etAmapKey)
-        val etWeb = view.findViewById<EditText>(R.id.etAmapWebKey)
-        val etSec = view.findViewById<EditText>(R.id.etAmapSec)
-        val etBaidu = view.findViewById<EditText>(R.id.etBaiduAk)
-        etAmap.setText(Prefs.amapKey(this))
-        etWeb.setText(Prefs.amapWebKey(this))
-        etSec.setText(Prefs.amapSecurity(this))
-        etBaidu.setText(Prefs.baiduAk(this))
-
-        MaterialAlertDialogBuilder(this)
-            .setTitle("地图 Key")
-            .setView(view)
-            .setMessage(
-                "高德底图：控制台创建「Web 端(JS API)」Key，安全域名留空\n" +
-                        "高德搜索：另外创建「Web 服务」Key（两类 Key 不通用），不填则搜索走 OSM\n" +
-                        "百度：创建「浏览器端」ak"
-            )
-            .setPositiveButton("保存") { _, _ ->
-                Prefs.setKeys(
-                    this,
-                    etAmap.text.toString().trim(),
-                    etWeb.text.toString().trim(),
-                    etSec.text.toString().trim(),
-                    etBaidu.text.toString().trim()
-                )
-                Toast.makeText(this, "已保存", Toast.LENGTH_SHORT).show()
-                load(source)
-            }
-            .setNegativeButton("取消", null)
-            .show()
+        KeyDialogs.show(this) { load(source) }
     }
 }

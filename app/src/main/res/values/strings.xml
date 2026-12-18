@@ -26,7 +26,7 @@
     <string name="btn_fav_add">+ 收藏当前</string>
     <string name="fav_empty">还没有收藏。选好位置后点「收藏当前」</string>
     <string name="footer_hint">长按收藏条目可改名或删除</string>
-    <string name="btn_tools">工具 ›</string>
+    <string name="btn_tools">设置 ›</string>
     <string name="version_prefix">v%s</string>
 
     <string name="pick_title">选点</string>

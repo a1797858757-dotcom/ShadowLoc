@@ -1,6 +1,9 @@
 package com.shadowloc
 
 import android.Manifest
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -18,7 +21,10 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.shadowloc.databinding.ActivityMainBinding
+import java.net.HttpURLConnection
+import java.net.URL
 import java.util.Locale
+import org.json.JSONObject
 
 class MainActivity : AppCompatActivity() {
 
@@ -100,7 +106,7 @@ class MainActivity : AppCompatActivity() {
         }
         b.btnInputCoord.setOnClickListener { showInputDialog() }
         b.btnSaveFav.setOnClickListener { addFavorite() }
-        b.btnTools.setOnClickListener { showToolsDialog() }
+        b.btnTools.setOnClickListener { showSettingsDialog() }
         // 授权徽章点一下就回到引导流程
         b.tvAuth.setOnClickListener { showMockGuide() }
 
@@ -255,7 +261,7 @@ class MainActivity : AppCompatActivity() {
                 "1. 打开「开发者选项」\n" +
                     "2. 找到「选择模拟位置信息应用」\n" +
                     "3. 选中「瞬影」\n\n" +
-                    "部分机型隐藏了该选项，可用「工具 → adb 兜底命令」。\n" +
+                    "部分机型隐藏了该选项，可用「设置 → 一键自检」查看 adb 兜底命令。\n" +
                     "这一步本质是把系统留给开发者的定位测试通道指向本应用，不需要 Root。"
             )
             .setPositiveButton("去开发者选项") { _, _ -> MockUtils.openDevSettings(this) }
@@ -265,34 +271,205 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showAdbDialog() {
-        MaterialAlertDialogBuilder(this)
+        val cmd = MockUtils.adbHint(packageName)
+        val builder = MaterialAlertDialogBuilder(this)
             .setTitle("adb 兜底命令")
-            .setMessage(MockUtils.adbHint(packageName))
+            .setMessage(cmd)
             .setPositiveButton("知道了", null)
-            .show()
+            .setNeutralButton("复制命令") { _, _ -> copyText(cmd, "adb 命令") }
+        builder.show()
     }
 
-    /** 牌头之外的杂项入口都收在这里，主界面只留读数与主操作 */
-    private fun showToolsDialog() {
-        val overlay = if (Settings.canDrawOverlays(this)) "已授权" else "未授权"
-        val dev = if (MockUtils.isDevModeOn(this)) "已开启" else "未开启"
+    private fun copyText(text: String, label: String) {
+        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        cm.setPrimaryClip(ClipData.newPlainText(label, text))
+        Toast.makeText(this, "$label 已复制", Toast.LENGTH_SHORT).show()
+    }
+
+    // ---------------- 设置弹窗 ----------------
+
+    /** 主界面右下角「设置 ›」：Key / 收藏 / 自检 / 关于 */
+    private fun showSettingsDialog() {
         MaterialAlertDialogBuilder(this)
-            .setTitle("工具")
-            .setItems(
-                arrayOf(
-                    "开发者选项（当前$dev）",
-                    "adb 兜底命令",
-                    "悬浮摇杆授权（当前$overlay）"
-                )
-            ) { _, which ->
+            .setTitle("设置")
+            .setItems(arrayOf("Key 设置", "收藏管理", "一键自检", "关于")) { _, which ->
                 when (which) {
-                    0 -> MockUtils.openDevSettings(this)
-                    1 -> showAdbDialog()
-                    else -> requestOverlay()
+                    0 -> KeyDialogs.show(this)
+                    1 -> showFavManager()
+                    2 -> showSelfCheck()
+                    else -> showAbout()
                 }
             }
             .setNegativeButton("关闭", null)
             .show()
+    }
+
+    /** 收藏管理：导出 JSON（剪贴板）/ 导入 JSON / 重命名删除已有项 */
+    private fun showFavManager() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle("收藏管理")
+            .setItems(arrayOf("导出 JSON（复制）", "导入 JSON", "重命名 / 删除")) { _, which ->
+                when (which) {
+                    0 -> {
+                        val json = Prefs.favoritesToJson(Prefs.favorites(this))
+                        copyText(json, "收藏 JSON")
+                    }
+                    1 -> showImportFavDialog()
+                    else -> showFavPickDialog()
+                }
+            }
+            .setNegativeButton("关闭", null)
+            .show()
+    }
+
+    private fun showImportFavDialog() {
+        val view = layoutInflater.inflate(R.layout.dialog_json, null)
+        val et = view.findViewById<EditText>(R.id.etJson)
+        // 导出后回到导入，直接带出剪贴板里刚复制的 JSON
+        runCatching {
+            val clip = (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).primaryClip
+            val text = clip?.getItemAt(0)?.text?.toString().orEmpty()
+            if (text.trimStart().startsWith("[")) et.setText(text)
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle("导入收藏")
+            .setView(view)
+            .setMessage("导入后与现有收藏合并（同名覆盖），最多保留 20 个")
+            .setPositiveButton("导入") { _, _ ->
+                val incoming = Prefs.parseFavoritesJson(et.text.toString())
+                if (incoming == null) {
+                    Toast.makeText(this, "JSON 格式不正确", Toast.LENGTH_SHORT).show()
+                } else {
+                    val merged = (incoming + Prefs.favorites(this))
+                        .distinctBy { it.name }
+                        .take(20)
+                    Prefs.setFavorites(this, merged)
+                    renderFavorites()
+                    Toast.makeText(this, "已导入 ${incoming.size} 个收藏点", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton("取消", null)
+            .show()
+    }
+
+    private fun showFavPickDialog() {
+        val favs = Prefs.favorites(this)
+        if (favs.isEmpty()) {
+            Toast.makeText(this, "还没有收藏点", Toast.LENGTH_SHORT).show()
+            return
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle("选择收藏点")
+            .setItems(favs.map { it.name }.toTypedArray()) { _, i -> showFavMenu(favs[i]) }
+            .setNegativeButton("关闭", null)
+            .show()
+    }
+
+    /** 一键自检：把启动前容易漏掉的开关逐项打勾，失败项给直达入口 */
+    private fun showSelfCheck() {
+        val dev = MockUtils.isDevModeOn(this)
+        val mock = MockUtils.isMockAppSelected(this)
+        val overlay = Settings.canDrawOverlays(this)
+        val notif = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+        val hasKey = Prefs.amapKey(this).isNotBlank() || Prefs.baiduAk(this).isNotBlank()
+        val webKey = Prefs.amapWebKey(this).isNotBlank()
+        val rows = mutableListOf(
+            "定位权限" to hasFineLocation(),
+            "通知权限" to notif,
+            "开发者选项" to dev,
+            "模拟位置应用" to mock,
+            "悬浮窗授权" to overlay,
+            "底图 Key（可免 Key）" to hasKey,
+            "搜索 Key（高德 Web 服务）" to webKey,
+            "注入服务" to MockService.isRunning
+        )
+        val report = buildString {
+            append("瞬影 · 一键自检\n\n")
+            rows.forEach { (name, ok) -> append(if (ok) "✓  " else "✗  ").append(name).append('\n') }
+            append("\n说明：底图可用「免Key」兜底；搜索未填高德 Web 服务 Key 时走 OSM，国内可能失败。")
+        }
+        val builder = MaterialAlertDialogBuilder(this)
+            .setTitle("一键自检")
+            .setMessage(report)
+            .setPositiveButton("知道了", null)
+            .setNeutralButton("复制报告") { _, _ -> copyText(report, "自检报告") }
+        if (!mock || !dev) {
+            builder.setNegativeButton("adb 命令") { _, _ -> showAdbDialog() }
+        }
+        builder.show()
+    }
+
+    /** 关于：版本 / 更新检查 / GitHub 仓库 / 作者 */
+    private fun showAbout() {
+        val current = versionName()
+        val msg = "瞬影 ShadowLoc\n版本：v$current\n" +
+            "作者：1797858757@qq.com\n\n" +
+            "一款用于 LBS 功能联调的开发者工具：地图选点、坐标注入、悬浮摇杆与轨迹测试。"
+        MaterialAlertDialogBuilder(this)
+            .setTitle("关于")
+            .setMessage(msg)
+            .setPositiveButton("检查更新") { _, _ -> checkUpdate(current) }
+            .setNeutralButton("GitHub") { _, _ -> openUrl("https://github.com/a1797858757-dotcom/ShadowLoc") }
+            .setNegativeButton("关闭", null)
+            .show()
+    }
+
+    private fun openUrl(url: String) {
+        runCatching {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }.onFailure {
+            Toast.makeText(this, "没有可用的浏览器", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /** GitHub Releases 检查：后台线程请求，主线程弹结果；无 Release 视为已是最新 */
+    private fun checkUpdate(current: String) {
+        Toast.makeText(this, "正在检查更新…", Toast.LENGTH_SHORT).show()
+        Thread {
+            val result = runCatching {
+                val conn = URL("https://api.github.com/repos/a1797858757-dotcom/ShadowLoc/releases/latest")
+                    .openConnection() as HttpURLConnection
+                conn.requestMethod = "GET"
+                conn.connectTimeout = 8000
+                conn.readTimeout = 8000
+                conn.setRequestProperty("Accept", "application/vnd.github+json")
+                val code = conn.responseCode
+                val body = conn.inputStream.bufferedReader().use { it.readText() }
+                conn.disconnect()
+                if (code != 200) "" else JSONObject(body).optString("tag_name").orEmpty()
+            }.getOrDefault("")
+            handler.post {
+                if (result.isBlank()) {
+                    Toast.makeText(this, "暂无发布版本，当前已是源码最新", Toast.LENGTH_SHORT).show()
+                } else if (versionIsNewer(result, current)) {
+                    MaterialAlertDialogBuilder(this)
+                        .setTitle("发现新版本")
+                        .setMessage("最新版本：$result\n当前版本：v$current\n\n打开 GitHub 下载更新？")
+                        .setPositiveButton("去下载") { _, _ ->
+                            openUrl("https://github.com/a1797858757-dotcom/ShadowLoc/releases")
+                        }
+                        .setNegativeButton("稍后", null)
+                        .show()
+                } else {
+                    Toast.makeText(this, "已是最新版本", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }.start()
+    }
+
+    /** 版本号比较：忽略 v 前缀，按 . 分段比数字；解析失败视为不更新 */
+    private fun versionIsNewer(remote: String, local: String): Boolean {
+        fun numbers(s: String) = s.trim().removePrefix("v").split(".").map { it.toIntOrNull() ?: 0 }
+        val a = numbers(remote)
+        val b = numbers(local)
+        for (i in 0 until maxOf(a.size, b.size)) {
+            val x = a.getOrElse(i) { 0 }
+            val y = b.getOrElse(i) { 0 }
+            if (x != y) return x > y
+        }
+        return false
     }
 
     // ---------------- 坐标输入 / 收藏 ----------------
